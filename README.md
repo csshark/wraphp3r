@@ -15,6 +15,7 @@ Quick scanner that tests URLs for LFI vulnerabilities using comprehensive techni
 - Support for self-signed certificates and proxy
 
 ## Clone Repo
+</div><p><sub><sub>install requests python package!</sub></sub></p>
 
 ```bash
 git clone https://github.com/csshark/wraphp3r.git
