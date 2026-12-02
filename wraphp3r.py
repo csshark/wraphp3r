@@ -1310,26 +1310,77 @@ class WAFDetector:
 
 
 class ParameterCrawler:
-    COMMON_PARAMS = ["page", "file", "include", "path", "doc", "view", "template", "load", "read", "url", "src", "lang", "content", "layout", "module", "action"]
-    COMMON_EXTENSIONS = [".php", ".html", ".inc", ".txt", ".json"]
+    COMMON_PARAMS = [
+        "page", "file", "include", "path", "doc", "view", "template",
+        "load", "read", "url", "src", "lang", "content", "layout",
+        "module", "action", "name", "site", "folder", "conf",
+        "filepath", "filename", "resource", "target", "show", "display",
+    ]
+    LINK_PATTERNS = [
+        re.compile(r'<a[^>]+href=["\']([^"\']+)["\']', re.IGNORECASE),
+        re.compile(r'<link[^>]+href=["\']([^"\']+)["\']', re.IGNORECASE),
+        re.compile(r'<script[^>]+src=["\']([^"\']+)["\']', re.IGNORECASE),
+        re.compile(r'<iframe[^>]+src=["\']([^"\']+)["\']', re.IGNORECASE),
+        re.compile(r'<form[^>]+action=["\']([^"\']+)["\']', re.IGNORECASE),
+        re.compile(r'["\']([^"\']*\?[^"\']+)["\']'),
+    ]
+    PARAM_PATTERN = re.compile(r'[?&]([a-zA-Z_][a-zA-Z0-9_]*)=')
+    JS_ENDPOINT = re.compile(r'["\']([/][a-zA-Z0-9_\-/.]*\?[^"\']+)["\']')
 
     @staticmethod
-    def crawl(base_url: str, client: HTTPClient, max_pages: int = 20) -> List[str]:
-        found = set()
-        try:
-            r = client.get(base_url)
-            if not r:
-                return []
-            for match in re.findall(r'[?&]([a-zA-Z_][a-zA-Z0-9_]*)=', r.text):
-                found.add(match)
-            for match in re.findall(r'<(?:a|link|script)[^>]+href=["\']([^"\']+)["\']', r.text, re.IGNORECASE):
-                if "?" in match:
-                    parsed = urlparse(urljoin(base_url, match))
-                    for k in parse_qs(parsed.query):
-                        found.add(k)
-        except Exception:
-            pass
-        return list(found) or ParameterCrawler.COMMON_PARAMS
+    def crawl(base_url: str, client: HTTPClient, max_pages: int = 25,
+              max_depth: int = 2, verbose: bool = False) -> List[str]:
+        found: Set[str] = set()
+        seen_urls: Set[str] = set()
+        base_host = urlparse(base_url).netloc
+        queue: List[Tuple[str, int]] = [(base_url, 0)]
+        pages_fetched = 0
+
+        while queue and pages_fetched < max_pages:
+            current_url, depth = queue.pop(0)
+            normalized = current_url.split("#")[0]
+            if normalized in seen_urls or not normalized.startswith(("http://", "https://")):
+                continue
+            seen_urls.add(normalized)
+
+            try:
+                r = client.get(normalized)
+                if not r:
+                    continue
+                pages_fetched += 1
+                if verbose:
+                    print(f"\033[90m[*] Crawled: {normalized}\033[0m")
+
+                for m in ParameterCrawler.PARAM_PATTERN.finditer(r.text):
+                    found.add(m.group(1))
+                for pat in ParameterCrawler.JS_ENDPOINT.findall(r.text):
+                    for m in ParameterCrawler.PARAM_PATTERN.finditer(pat):
+                        found.add(m.group(1))
+
+                if depth >= max_depth:
+                    continue
+
+                links = set()
+                for pat in ParameterCrawler.LINK_PATTERNS:
+                    for m in pat.findall(r.text):
+                        try:
+                            link = urljoin(normalized, m)
+                            parsed = urlparse(link)
+                            if parsed.netloc == base_host:
+                                links.add(link)
+                        except Exception:
+                            pass
+                for link in links:
+                    if link not in seen_urls:
+                        queue.append((link, depth + 1))
+            except Exception:
+                continue
+
+        if verbose:
+            print(f"\033[90m[*] Crawl fetched {pages_fetched} pages, "
+                  f"found {len(found)} params\033[0m")
+
+        return list(found) if found else ParameterCrawler.COMMON_PARAMS
 
 
 class SourceCodeAnalyzer:
