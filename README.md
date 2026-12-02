@@ -50,6 +50,8 @@ python3 wraphp3r.py "https://target.tld/" --crawl \
   --login-user alice --login-pass s3cret
 </code></pre>
 
+**Note:** Please consider using `-v` flag frequently. Script generates ~50k tests in one run. 
+
 <h2>Documentation</h2>
 
 <ul>
