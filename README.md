@@ -72,8 +72,7 @@ python3 wraphp3r.py "https://target.tld/" --crawl \
   </thead>
 </table>
 
-<p>Use <code>--output results.json</code> to save findings for reporting.</p>
 
 <h2>Disclaimer</h2>
 
-<p>Use only on systems you are authorized to test. Aggressive modes generate thousands of requests and are intended for labs, CTFs and authorized engagements.</p>
+<p>Use only on systems you are authorized to test. Aggressive modes generate thousands of requests and are intended for labs, CTFs and authorized engagements.</p> I do not take responsibility for abuse of the tool to make any damage or harm any oranization. 
