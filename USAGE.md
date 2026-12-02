@@ -42,7 +42,7 @@
     <tr>
       <td><code>param</code></td>
       <td>conditional</td>
-      <td>Name of the parameter to inject. Optional only if <code>--crawl</code> is used.</td>
+      <td>Name of the parameter to inject.</td>
     </tr>
   </tbody>
 </table>
@@ -393,8 +393,7 @@ python3 php_filter_chain_generator.py --chain "&lt;?php system('id');?&gt;"
 
 <p>Crawls the target URL, extracts query-parameter names from HTML and internal links, then tests each. If nothing is found, falls back to a curated list of common LFI parameter names (<code>page</code>, <code>file</code>, <code>include</code>, <code>path</code>, <code>view</code>, <code>template</code>, <code>load</code>, <code>read</code>, <code>url</code>, <code>src</code>, <code>lang</code>, <code>content</code>, <code>layout</code>, <code>module</code>, <code>action</code>).</p>
 
-<pre><code class="language-bash">python3 wraphp3r.py "https://target.tld/" --crawl
-python3 wraphp3r.py "https://target.tld/" page --crawl
+<pre><code class="language-bash">python3 wraphp3r.py "https://target.tld/" page --crawl
 </code></pre>
 
 <p>Multiplies request count by the number of discovered parameters. Prefer <code>--intensity light</code> and a healthy <code>--delay</code>.</p>
