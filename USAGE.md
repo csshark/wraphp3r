@@ -398,6 +398,7 @@ python3 php_filter_chain_generator.py --chain "&lt;?php system('id');?&gt;"
 
 <p>Multiplies request count by the number of discovered parameters. Prefer <code>--intensity light</code> and a healthy <code>--delay</code>.</p>
 
+**Note:** You have to still provide default known `param` when using `--crawl` flag.
 <h3>WAF detection</h3>
 
 <p>Enabled by default. Before the scan, sends 3 canonical payloads and flags the run if ≥1/3 respond with <code>403</code>/<code>406</code>/<code>429</code>/<code>503</code>, or if the body mentions <code>cloudflare</code>, <code>incapsula</code>, or <code>akamai</code>. Warning is printed but the scan continues. Disable with <code>--no-waf-bypass</code>.</p>
